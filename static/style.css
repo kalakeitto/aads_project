@@ -1,0 +1,27 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #1e1e24; color: #f1f1f1; }
+.navbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #141418; }
+.navbar a { color: #e2e8f0; text-decoration: none; margin-left: 16px; }
+.brand { font-weight: bold; font-size: 1.2rem; margin-left: 0 !important; }
+.user-badge { margin-left: 16px; color: #94a3b8; font-size: 0.9rem; }
+.container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+.play-layout { display: flex; gap: 24px; flex-wrap: wrap; }
+.board-panel, .sidebar-panel { background: #26262e; padding: 16px; border-radius: 10px; }
+.sidebar-panel { flex: 1; min-width: 300px; }
+.controls { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; flex-wrap: wrap; }
+.btn-primary { background: #3b82f6; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; }
+.btn-outline { background: transparent; color: #cbd5e1; border: 1px solid #475569; padding: 7px 13px; border-radius: 6px; cursor: pointer; text-decoration: none; }
+.pgn-box { margin-top: 12px; background: #1b1b22; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 0.9rem; word-break: break-word; }
+.list { list-style: none; padding: 0; }
+.list li { padding: 8px; border-bottom: 1px solid #33333d; }
+.rec-item { cursor: pointer; }
+.rec-item:hover { background: #32323e; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.stat-card { background: #26262e; padding: 16px; border-radius: 10px; }
+.filter-form { margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+.filter-form input { padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1b1b22; color: white; }
+.data-table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #26262e; }
+.data-table th, .data-table td { padding: 10px; border-bottom: 1px solid #33333d; text-align: left; }
+.data-table a, .list a, .stat-card a { color: #60a5fa; }
+.auth-form { max-width: 340px; margin: 60px auto; background: #26262e; padding: 24px; border-radius: 10px; display: flex; flex-direction: column; gap: 12px; }
+.auth-form input { padding: 10px; border-radius: 6px; border: 1px solid #475569; background: #1b1b22; color: white; }
+.error { color: #f87171; }
