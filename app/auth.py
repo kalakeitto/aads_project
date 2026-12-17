@@ -1,13 +1,15 @@
 import sqlite3
+import os 
 from datetime import datetime, timedelta, timezone
 from typing import Optional
+from dotenv import load_dotenv
 
 from fastapi import Depends, HTTPException, Request, status
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
 DB_PATH = "chess_users.db"
-SECRET_KEY = "change-this-secret-in-production-chess-app"
+SECRET_KEY = os.getenv("SECRET-KEY")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 
