@@ -9,6 +9,7 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 
 DB_PATH = "chess_users.db"
+load_dotenv()
 SECRET_KEY = os.getenv("SECRET-KEY")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
