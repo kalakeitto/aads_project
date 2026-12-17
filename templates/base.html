@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Chess Algorithms{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="/play">♟ Chess</a>
+    {% if user %}
+      <div class="nav-links">
+        <a href="/play">Играть</a>
+        <a href="/dataset">Датасет и аналитика</a>
+        <span class="user-badge">{{ user.username }} ({{ user.rating }})</span>
+        <a href="/logout" class="btn-outline">Выйти</a>
+      </div>
+    {% endif %}
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
