@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Играть — Chess{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="play-layout">
+  <div class="board-panel">
+    <div id="board" style="width: 460px"></div>
+    <div class="controls">
+      <span id="status">Ход белых</span>
+      <div>
+        <label style="margin-right: 10px;">
+          <input type="checkbox" id="bot-enabled" checked> Бот (чёрные)
+        </label>
+        <button id="btn-undo" class="btn-outline">Назад</button>
+        <button id="btn-resign" class="btn-outline">Сдаться</button>
+        <button id="btn-save" class="btn-primary">Сохранить</button>
+      </div>
+    </div>
+    <div class="pgn-box">
+      <strong>Ходы:</strong> <span id="moves-list">—</span>
+    </div>
+  </div>
+
+  <div class="sidebar-panel">
+    <h3>Рекомендуемые ходы</h3>
+    <ul id="recommendations" class="list"></ul>
+
+    <h3>Похожие партии из games.csv</h3>
+    <ul id="similar-games" class="list"></ul>
+  </div>
+</div>
+
+<script>
+  const game = new Chess();
+  const board = Chessboard('board', {
+    draggable: true,
+    position: 'start',
+    pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+    onDrop: (source, target) => {
+      const move = game.move({ from: source, to: target, promotion: 'q' });
+      if (move === null) return 'snapback';
+      setTimeout(async () => {
+        await updateUI();
+        await maybeMakeBotMove();
+      }, 10);
+    },
+    onSnapEnd: () => board.position(game.fen()),
+  });
+
+  async function maybeMakeBotMove() {
+    if (!$('#bot-enabled').is(':checked')) return;
+    if (game.game_over() || game.turn() !== 'b') return;
+
+    const legalMoves = game.moves();
+    const resp = await fetch('/api/bot-move', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moves: game.history(), legal_moves: legalMoves }),
+    });
+    const data = await resp.json();
+    if (data.move) {
+      game.move(data.move);
+      board.position(game.fen());
+      await updateUI();
+      $('#status').text(`Ход белых (Бот сыграл ${data.move}: ${data.reason})`);
+    }
+  }
+
+  async function updateUI() {
+    const history = game.history();
+    $('#moves-list').text(history.join(' ') || '—');
+
+    let statusText = game.turn() === 'w' ? 'Ход белых' : 'Ход чёрных';
+    if (game.in_checkmate()) statusText = 'Мат!';
+    else if (game.in_draw()) statusText = 'Ничья';
+    else if (game.in_check()) statusText += ' (шах)';
+    $('#status').text(statusText);
+
+    const resp = await fetch('/api/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moves: history }),
+    });
+    const data = await resp.json();
+
+    const recEl = $('#recommendations').empty();
+    if (!data.recommendations.length) {
+      recEl.append('<li>Нет рекомендаций для текущей позиции</li>');
+    } else {
+      data.recommendations.forEach(r => {
+        const li = $(`<li class="rec-item"><strong>${r.move}</strong> — ${r.count} раз (${r.win_rate}% побед)</li>`);
+        li.on('click', async () => {
+          if (game.move(r.move)) {
+            board.position(game.fen());
+            await updateUI();
+            await maybeMakeBotMove();
+          }
+        });
+        recEl.append(li);
+      });
+    }
+
+    const simEl = $('#similar-games').empty();
+    data.similar_games.forEach(g => {
+      simEl.append(
+        `<li><a href="/games/${g.id}">${g.id}</a> (${g.similarity}%) — ${g.opening_name} | ${g.turns} х. | ${g.winner} (${g.victory_status})</li>`
+      );
+    });
+  }
+
+  $('#btn-undo').on('click', () => {
+    game.undo();
+    if ($('#bot-enabled').is(':checked') && game.turn() === 'b') game.undo();
+    board.position(game.fen());
+    updateUI();
+  });
+
+  $('#btn-resign').on('click', async () => {
+    const loser = game.turn();
+    await saveGame(loser === 'w' ? 'black' : 'white', 'resign');
+  });
+
+  $('#btn-save').on('click', async () => {
+    let winner = 'draw', vs = 'draw';
+    if (game.in_checkmate()) {
+      winner = game.turn() === 'w' ? 'black' : 'white';
+      vs = 'mate';
+    }
+    await saveGame(winner, vs);
+  });
+
+  async function saveGame(winner, victory_status) {
+    const history = game.history();
+    if (!history.length) return alert('Сделайте хотя бы один ход');
+    const resp = await fetch('/api/games/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moves: history, winner, victory_status }),
+    });
+    const data = await resp.json();
+    if (resp.ok) alert(`Партия сохранена в games.csv! ID: ${data.id}`);
+    else alert(data.detail || 'Ошибка сохранения');
+  }
+
+  updateUI();
+</script>
+{% endblock %}

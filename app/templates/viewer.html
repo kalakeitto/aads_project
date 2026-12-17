@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Партия {{ game.id }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="play-layout">
+  <div class="board-panel">
+    <div id="board" style="width: 460px"></div>
+    <div class="controls">
+      <button id="first" class="btn-outline">|&lt;</button>
+      <button id="prev" class="btn-outline">&lt;</button>
+      <span id="move-counter">0 / 0</span>
+      <button id="next" class="btn-outline">&gt;</button>
+      <button id="last" class="btn-outline">&gt;|</button>
+    </div>
+  </div>
+  <div class="sidebar-panel">
+    <h2>Партия {{ game.id }}</h2>
+    <p><strong>Белые:</strong> {{ game.white_id }} ({{ game.white_rating }})</p>
+    <p><strong>Чёрные:</strong> {{ game.black_id }} ({{ game.black_rating }})</p>
+    <p><strong>Дебют:</strong> {{ game.opening_name }}</p>
+    <p><strong>Исход:</strong> {{ game.winner }} ({{ game.victory_status }})</p>
+    <p><strong>Anomaly score (Isolation Forest):</strong> {{ game.anomaly_score }}</p>
+    <div class="pgn-box">{{ game.moves }}</div>
+    <br>
+    <a href="/dataset" class="btn-outline">← Назад к датасету</a>
+  </div>
+</div>
+
+<script>
+  const moves = {{ game.moves | tojson }}.trim().split(/\s+/);
+  const fens = ['start'];
+  const g = new Chess();
+  moves.forEach(m => { if (g.move(m)) fens.push(g.fen()); });
+
+  let idx = 0;
+  const board = Chessboard('board', {
+    position: 'start',
+    pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+  });
+
+  function render() {
+    board.position(fens[idx]);
+    $('#move-counter').text(`${idx} / ${fens.length - 1}`);
+  }
+  $('#first').on('click', () => { idx = 0; render(); });
+  $('#prev').on('click', () => { idx = Math.max(0, idx - 1); render(); });
+  $('#next').on('click', () => { idx = Math.min(fens.length - 1, idx + 1); render(); });
+  $('#last').on('click', () => { idx = fens.length - 1; render(); });
+  render();
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Датасет — ChessLSH{% endblock %}
+{% block content %}
+<h2>Датасет games.csv ({{ total_games }} партий)</h2>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <h4>Bootstrap: среднее ходов на игрока</h4>
+    <p>{{ bootstrap.mean.observed }} <small>95% CI: [{{ bootstrap.mean.ci_low }}; {{ bootstrap.mean.ci_high }}]</small></p>
+  </div>
+  <div class="stat-card">
+    <h4>Bootstrap: медиана ходов на игрока</h4>
+    <p>{{ bootstrap.median.observed }} <small>95% CI: [{{ bootstrap.median.ci_low }}; {{ bootstrap.median.ci_high }}]</small></p>
+  </div>
+</div>
+
+<form method="get" class="stat-card filter-form">
+  <div>
+    <label>Ходов от (Segment Tree & Binary Search)</label><br>
+    <input type="number" name="min_turns" value="{{ range_stats.turns_from }}" min="0">
+  </div>
+  <div>
+    <label>Ходов до</label><br>
+    <input type="number" name="max_turns" value="{{ range_stats.turns_to }}" min="0">
+  </div>
+  <div>
+    <label>Дебют (ChessHashMap)</label><br>
+    <input type="text" name="opening" value="{{ opening }}" placeholder="Например: Sicilian Defense">
+  </div>
+  <button type="submit" class="btn-primary">Применить</button>
+</form>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <h4>Segment Tree [{{ range_stats.turns_from }}..{{ range_stats.turns_to }} ходов]</h4>
+    <p>Партий: <strong>{{ range_stats.games_count }}</strong> | Ср. рейтинг: <strong>{{ range_stats.avg_rating }}</strong></p>
+    <p>Победы белых: <strong>{{ range_stats.white_win_rate }}%</strong> | Чёрных: <strong>{{ range_stats.black_win_rate }}%</strong></p>
+  </div>
+  <div class="stat-card">
+    <h4>Binary Search (ID по диапазону ходов)</h4>
+    <p>
+      {% if matched_ids %}
+        {% for gid in matched_ids %}<a href="/games/{{ gid }}">{{ gid }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+      {% else %}—{% endif %}
+    </p>
+    <h4>ChessHashMap (по точному дебюту)</h4>
+    <p>
+      {% if opening_game_ids %}
+        {% for gid in opening_game_ids %}<a href="/games/{{ gid }}">{{ gid }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+      {% else %}Введите точное название дебюта{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="controls">
+  <a href="/dataset?sort=default" class="btn-outline">Последние добавленные</a>
+  <a href="/dataset?sort=anomaly" class="btn-primary">Топ аномалий (Isolation Forest)</a>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Белые</th><th>Чёрные</th><th>Ходов</th><th>Исход</th><th>Дебют</th><th>Anomaly Score</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for g in games %}
+    <tr>
+      <td><a href="/games/{{ g.id }}">{{ g.id }}</a></td>
+      <td>{{ g.white_id }} ({{ g.white_rating }})</td>
+      <td>{{ g.black_id }} ({{ g.black_rating }})</td>
+      <td>{{ g.turns }}</td>
+      <td>{{ g.winner }} ({{ g.victory_status }})</td>
+      <td>{{ g.opening_name }}</td>
+      <td>{{ "%.3f"|format(g.anomaly_score) }} {% if g.is_anomaly %}⚠️{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Вход — Chess{% endblock %}
+{% block content %}
+<form method="post" class="auth-form">
+  <h2>Вход</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <input type="text" name="username" placeholder="Логин" required>
+  <input type="password" name="password" placeholder="Пароль" required>
+  <button type="submit" class="btn-primary">Войти</button>
+  <p>Нет аккаунта? <a href="/register">Регистрация</a></p>
+</form>
+{% endblock %}
